@@ -1,5 +1,6 @@
 package com.arthur.toggledownfall.controller;
 
+import com.arthur.toggledownfall.dto.UserResponseDTO;
 import com.arthur.toggledownfall.entity.User;
 import com.arthur.toggledownfall.service.UserService;
 import org.springframework.web.bind.annotation.*;
@@ -18,12 +19,12 @@ public class UserController {
     }
 
     @GetMapping
-    public List<User> getAllUsers(){
+    public List<UserResponseDTO> getAllUsers(){
         return userService.getAllUsers();
     }
 
     @GetMapping("/{userId}")
-    public Optional<User> getUserById(@PathVariable Long userId){
+    public Optional<UserResponseDTO> getUserById(@PathVariable Long userId){
         return userService.getUserById(userId);
     }
 

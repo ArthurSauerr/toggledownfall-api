@@ -1,15 +1,22 @@
 package com.arthur.toggledownfall.service;
 
+import com.arthur.toggledownfall.dto.UserResponseDTO;
 import com.arthur.toggledownfall.entity.User;
 import com.arthur.toggledownfall.repository.UserRepository;
 import jakarta.persistence.EntityNotFoundException;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 public class UserService {
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
 
     private final UserRepository userRepository;
 
@@ -18,15 +25,21 @@ public class UserService {
     }
 
     public User createUser(User newUser){
+        String hashedPassword = passwordEncoder.encode(newUser.getPassword());
+        newUser.setPassword(hashedPassword);
         return userRepository.save(newUser);
     }
 
-    public List<User> getAllUsers () {
-        return userRepository.findAll();
+    public List<UserResponseDTO> getAllUsers () {
+        return userRepository.findAll()
+                .stream()
+                .map(user -> new UserResponseDTO(user.getId(), user.getUsername()))
+                .collect(Collectors.toList());
     }
 
-    public Optional<User> getUserById(Long userId) {
-        return userRepository.findById(userId);
+    public Optional<UserResponseDTO> getUserById(Long userId) {
+        return userRepository.findById(userId)
+                .map(user -> new UserResponseDTO(user.getId(), user.getUsername()));
     }
 
     public String deleteUser(Long userId){
